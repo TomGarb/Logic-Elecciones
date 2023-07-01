@@ -1,0 +1,62 @@
+elecciones(2017).
+elecciones(2019).
+
+estudiantes(sistemas, 2019, juanPerez).
+estudiantes(sistemas, 2019, unter).
+estudiantes(sistemas, 2019, mathy).
+estudiantes(sistemas, 2017, unter).
+estudiantes(sistemas, 2017, mathy).
+estudiantes(sistemas, 2018, unter).
+
+votos(franjaNaranja, 213, sistemas, 2017).
+votos(franjaNaranja, 21323, sistemas, 2019).
+votos(agosto29, 21323, sistemas, 2019).
+
+%Parte 1
+%1.1)
+ganador(Partido1, Partido2, Carrera, Eleccion, Ganador):-
+    votos(Partido1, Votos1, Carrera, Eleccion),
+    votos(Partido2, Votos2, Carrera, Eleccion),
+    Votos1 >= Votos2,
+    Ganador is Partido1.
+
+ganador(Partido1, Partido2, Carrera, Eleccion, Ganador):-
+    votos(Partido1, Votos1, Carrera, Eleccion),
+    votos(Partido2, Votos2, Carrera, Eleccion),
+    Votos1 < Votos2,
+    Ganador is Partido2.
+
+ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
+    elecciones(Eleccion),
+    votos(Partido1, _, Carrera, Eleccion),
+    votos(Partido2, _, Carrera, Eleccion),
+    ganador(Partido1, Partido2, Carrera, Eleccion, Ganador).
+
+%1.2) Probar despues de hacer el 1.1
+ganaSiempreElMismo():-
+    findall(Ganador, ganadorDeLaEleccion(_,_,Ganador), Ganadores),
+    list_to_set(Ganadores, Set),
+    length(Set,1).
+
+%1.3) Probar despues de hacer el 1.1
+votosTotales(Eleccion, Cantidad):-
+    findall(Votos, votos(_, Votos, _, Eleccion), Lista),
+    sumlist(Lista, Cantidad).
+
+estudiantesEnElPadron(Eleccion, Cantidad):-
+    findall(Estudiante, estudiantes(_, Eleccion, Estudiante), Lista),
+    length(Lista, Cantidad).
+
+huboFraude(Eleccion):-
+    elecciones(Eleccion),
+    votosTotales(Eleccion, Votos),
+    estudiantesEnElPadron(Eleccion, Estudiantes),
+    Votos \= Estudiantes.
+
+%1.4) Probar despues de hacer el 1.1
+eleccionesEnLaQueHuboFraude(Lista):-
+    findall(Eleccion, huboFraude(Eleccion), Lista).
+    
+
+
+
