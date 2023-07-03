@@ -14,42 +14,19 @@ votos(agosto29, 21323, sistemas, 2019).
 
 %Parte 1
 %1.1)
-unicoPostulante(Eleccion, Carrera):-
-    findall(Partido, votos(Partido, _, Carrera, Eleccion), Lista),
-    length(Lista, 1).
 
-ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
+ganador(Eleccion, Ganador):-
     elecciones(Eleccion),
-    not(unicoPostulante(Eleccion, Carrera)),
-    votos(Partido1, Votos1, Carrera, Eleccion),
-    votos(Partido2, Votos2, Carrera, Eleccion),
-    Partido1 \= Partido2,
-    Votos1 > Votos2,
-    Ganador = Partido1.
-
-ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
-    elecciones(Eleccion),
-    not(unicoPostulante(Eleccion, Carrera)),
-    votos(Partido1, Votos1, Carrera, Eleccion),
-    votos(Partido2, Votos2, Carrera, Eleccion),
-    Partido1 \= Partido2,
-    Votos1 is Votos2,
-    Ganador = nadie.
-
-ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
-    elecciones(Eleccion),
-    unicoPostulante(Eleccion, Carrera),
-    votos(Partido, _, Carrera, Eleccion),
-    Ganador = Partido.
+    votos(Ganador, Votos, _, Eleccion),
+    forall(votos(_, Votos2, _, Eleccion), Votos >= Votos2).
 
 %1.2)
-ganaSiempreElMismo():-
-    findall(Ganador, ganadorDeLaEleccion(_,_,Ganador), Ganadores),
-    list_to_set(Ganadores, Set),
-    length(Set,1).
+ganaSiempreElMismo :-
+    elecciones(Eleccion),
+    ganador(Eleccion, Ganador),
+    forall((elecciones(Otra), Otra \= Eleccion), ganador(Otra, Ganador)).
 
 %1.3)
-%votosTotales no inversible
 votosTotales(Eleccion, Cantidad):-
     findall(Votos, votos(_, Votos, _, Eleccion), Lista),
     sumlist(Lista, Cantidad).
@@ -64,55 +41,82 @@ huboFraude(Eleccion):-
     estudiantesEnElPadron(Eleccion, Estudiantes),
     Votos \= Estudiantes.
 
-%1.4) Probar despues de hacer el 1.1
-eleccionesEnLaQueHuboFraude(Lista):-
-    findall(Eleccion, huboFraude(Eleccion), Lista).   
+%1.4) 
+eleccionesConFraude(Eleccion):-
+    huboFraude(Eleccion).
+    
 
 % Parte 2
 
-realizoAccion(franjaNaranja, lucha(salarioDocente)).
+%realizoAccion(franjaNaranja, lucha(salarioDocente)).
 realizoAccion(franjaNaranja, gestionIndividual(excepcionCorrelativas, juanPerez, 2019)).
 realizoAccion(franjaNaranja, obra(2019)).
 realizoAccion(agosto29, lucha(salarioDocente)).
 realizoAccion(agosto29, lucha(boletoEstudiantil)).
 
 %2.1)
+agrupacion(Agrupacion):-
+    votos(Agrupacion,_,_,_).
 
 agrupacionDemagogica(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    noParticipoEnLuchas(Agrupacion),
-    noParticipoEnObras(Agrupacion),
+    agrupacion(Agrupacion),
+    noParticipoEn(lucha(_),Agrupacion),
+    noParticipoEn(obra(_),Agrupacion),
     realizoAccion(Agrupacion,gestionIndividual(_,_,_)).
 
-noParticipoEnLuchas(Agrupacion):-
-    not(realizoAccion(Agrupacion,lucha(_))).
+noParticipoEn(Que,Agrupacion):-
+    not(realizoAccion(Agrupacion,Que)).
 
-noParticipoEnObras(Agrupacion):-
-    not(realizoAccion(Agrupacion,obras(_))).
+
 %2.2)
 
 agrupacionBurocrata(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    noParticipoEnLuchas(Agrupacion).
+    agrupacion(Agrupacion),
+    noParticipoEn(lucha(_),Agrupacion).
 
 %2.3)
 
 agrupacionTransparente(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    forall(Agrupacion,agrupacionTransparente(Agrupacion)).
+    agrupacion(Agrupacion),
+    forall(realizoAccion(Agrupacion,Accion), accionGenuina(Accion)).
+
+accionGenuina(obra(Anio)):-
+    not(elecciones(Anio)).
+    
+accionGenuina(lucha(_)).
+        
+accionGenuina(gestionIndividual(_,Persona,Anio)):-
+    estudiantes(_, Anio, Persona).
     
 
-agrupacionTransparente(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    realizoAccion(Agrupacion,obra(not(elecciones((anio))))).
+agrupacionSimultanea(Agrupacion):-
+    agrupacionBurocrata(Agrupacion),
+    agrupacionDemagogica(Agrupacion).
 
-agrupacionTransparente(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    realizoAccion(Agrupacion,gestionIndividual(_,estudiantes(_,Estudiante,Anio))),
-    estudiantes(_,AnioEstudiante,Estudiante),
-    elecciones(Anio),
-    AnioEstudiante=Anio.
+agrupacionSimultanea(Agrupacion):-
+    agrupacionBurocrata(Agrupacion),
+    agrupacionTransparente(Agrupacion).
 
-agrupacionTransparente(Agrupacion):-
-    votos(Agrupacion,_,_,_),
-    realizoAccion(Agrupacion,lucha(_)).
+agrupacionSimultanea(Agrupacion):-
+    agrupacionDemagogica(Agrupacion),
+    agrupacionTransparente(Agrupacion).
+
+agrupacionSimultanea(Agrupacion):-
+    agrupacionBurocrata(Agrupacion),
+    agrupacionDemagogica(Agrupacion),
+    agrupacionTransparente(Agrupacion).
+
+
+/*
+noParticipoEn(Que,Agrupacion) no es inversible ya que el alcance de este predicado de limita a los predicados de tipos de agrupaciones, 
+donde ya es previamente chequeado que Agrupacion sea correctamente una agrupacion.
+
+Por ejemplo, cuando quevemos ver si agrupacionBurocrata(Agrupacion), aca se limita a Agrupacion a la base de conocimientos de agrupacion previamente conocida.
+
+?- noParticipoEn(Que,Agrupacion).
+false.
+
+
+?- agrupacionBurocrata(Agrupacion).
+Agrupacion = franjaNaranja . (Comentamos la accion de lucha de franja para que funcione)
+*/
