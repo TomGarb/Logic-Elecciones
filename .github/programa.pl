@@ -58,5 +58,38 @@ eleccionesEnLaQueHuboFraude(Lista):-
     findall(Eleccion, huboFraude(Eleccion), Lista).
     
 
+% Parte 2
 
+realizoAccion(franjaNaranja, lucha(salarioDocente)).
+realizoAccion(franjaNaranja, gestionIndividual(excepcionCorrelativas, juanPerez, 2019)).
+realizoAccion(franjaNaranja, obra(2019)).
+realizoAccion(agosto29, lucha(salarioDocente)).
+realizoAccion(agosto29, lucha(boletoEstudiantil)).
 
+%2.1)
+
+agrupacionDemagogica(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    not(realizoAccion(Agrupacion,obras(_))),
+    not(realizoAccion(Agrupacion,lucha(_))),
+    realizoAccion(Agrupacion,gestionIndividual(_,_,_)).
+
+%2.2)
+
+agrupacionBurocrata(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    not(realizoAccion(Agrupacion,lucha(_))).
+
+%2.3)
+
+agrupacionTransparente(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    realizoAccion(Agrupacion,obra(not(elecciones((anio))))).
+
+agrupacionTransparente(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    realizoAccion(Agrupacion,gestionIndividual(_,estudiantes(_,_,Estudiante))).
+
+agrupacionTransparente(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    realizoAccion(Agrupacion,lucha(_)).
