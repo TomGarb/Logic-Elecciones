@@ -14,31 +14,42 @@ votos(agosto29, 21323, sistemas, 2019).
 
 %Parte 1
 %1.1)
-ganador(Partido1, Partido2, Carrera, Eleccion, Ganador):-
-    votos(Partido1, Votos1, Carrera, Eleccion),
-    votos(Partido2, Votos2, Carrera, Eleccion),
-    Votos1 >= Votos2,
-    Ganador is Partido1.
-
-ganador(Partido1, Partido2, Carrera, Eleccion, Ganador):-
-    votos(Partido1, Votos1, Carrera, Eleccion),
-    votos(Partido2, Votos2, Carrera, Eleccion),
-    Votos1 < Votos2,
-    Ganador is Partido2.
+unicoPostulante(Eleccion, Carrera):-
+    findall(Partido, votos(Partido, _, Carrera, Eleccion), Lista),
+    length(Lista, 1).
 
 ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
     elecciones(Eleccion),
-    votos(Partido1, _, Carrera, Eleccion),
-    votos(Partido2, _, Carrera, Eleccion),
-    ganador(Partido1, Partido2, Carrera, Eleccion, Ganador).
+    not(unicoPostulante(Eleccion, Carrera)),
+    votos(Partido1, Votos1, Carrera, Eleccion),
+    votos(Partido2, Votos2, Carrera, Eleccion),
+    Partido1 \= Partido2,
+    Votos1 > Votos2,
+    Ganador = Partido1.
 
-%1.2) Probar despues de hacer el 1.1
+ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
+    elecciones(Eleccion),
+    not(unicoPostulante(Eleccion, Carrera)),
+    votos(Partido1, Votos1, Carrera, Eleccion),
+    votos(Partido2, Votos2, Carrera, Eleccion),
+    Partido1 \= Partido2,
+    Votos1 is Votos2,
+    Ganador = nadie.
+
+ganadorDeLaEleccion(Eleccion, Carrera, Ganador):-
+    elecciones(Eleccion),
+    unicoPostulante(Eleccion, Carrera),
+    votos(Partido, _, Carrera, Eleccion),
+    Ganador = Partido.
+
+%1.2)
 ganaSiempreElMismo():-
     findall(Ganador, ganadorDeLaEleccion(_,_,Ganador), Ganadores),
     list_to_set(Ganadores, Set),
     length(Set,1).
 
-%1.3) Probar despues de hacer el 1.1
+%1.3)
+%votosTotales no inversible
 votosTotales(Eleccion, Cantidad):-
     findall(Votos, votos(_, Votos, _, Eleccion), Lista),
     sumlist(Lista, Cantidad).
@@ -55,8 +66,7 @@ huboFraude(Eleccion):-
 
 %1.4) Probar despues de hacer el 1.1
 eleccionesEnLaQueHuboFraude(Lista):-
-    findall(Eleccion, huboFraude(Eleccion), Lista).
-    
+    findall(Eleccion, huboFraude(Eleccion), Lista).   
 
 % Parte 2
 
