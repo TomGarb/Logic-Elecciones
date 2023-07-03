@@ -70,17 +70,27 @@ realizoAccion(agosto29, lucha(boletoEstudiantil)).
 
 agrupacionDemagogica(Agrupacion):-
     votos(Agrupacion,_,_,_),
-    not(realizoAccion(Agrupacion,obras(_))),
-    not(realizoAccion(Agrupacion,lucha(_))),
+    noParticipoEnLuchas(Agrupacion),
+    noParticipoEnObras(Agrupacion),
     realizoAccion(Agrupacion,gestionIndividual(_,_,_)).
 
+noParticipoEnLuchas(Agrupacion):-
+    not(realizoAccion(Agrupacion,lucha(_))).
+
+noParticipoEnObras(Agrupacion):-
+    not(realizoAccion(Agrupacion,obras(_))).
 %2.2)
 
 agrupacionBurocrata(Agrupacion):-
     votos(Agrupacion,_,_,_),
-    not(realizoAccion(Agrupacion,lucha(_))).
+    noParticipoEnLuchas(Agrupacion).
 
 %2.3)
+
+agrupacionTransparente(Agrupacion):-
+    votos(Agrupacion,_,_,_),
+    forall(Agrupacion,agrupacionTransparente(Agrupacion)).
+    
 
 agrupacionTransparente(Agrupacion):-
     votos(Agrupacion,_,_,_),
@@ -88,7 +98,10 @@ agrupacionTransparente(Agrupacion):-
 
 agrupacionTransparente(Agrupacion):-
     votos(Agrupacion,_,_,_),
-    realizoAccion(Agrupacion,gestionIndividual(_,estudiantes(_,_,Estudiante))).
+    realizoAccion(Agrupacion,gestionIndividual(_,estudiantes(_,Estudiante,Anio))),
+    estudiantes(_,AnioEstudiante,Estudiante),
+    elecciones(Anio),
+    AnioEstudiante=Anio.
 
 agrupacionTransparente(Agrupacion):-
     votos(Agrupacion,_,_,_),
